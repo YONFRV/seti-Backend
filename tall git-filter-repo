@@ -1,0 +1,17 @@
+[33mcommit cb1d6484bd1036dc25d1d039d87168ff62482442[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: YONFRV <yonfrv@gmail.com>
+Date:   Fri Mar 20 16:43:34 2026 -0500
+
+    Initial clean commit
+
+[33mcommit 0196dabee0fe7cb8877bf36e5daef5efe4148024[m
+Author: YONFRV <yonfrv@gmail.com>
+Date:   Fri Mar 20 16:38:56 2026 -0500
+
+    Remove terraform files and ignore .terraform
+
+[33mcommit 07ccc05e0c03894165bbb03cad185483d48bfa42[m
+Author: YONFRV <yonfrv@gmail.com>
+Date:   Fri Mar 20 16:34:58 2026 -0500
+
+    Update

@@ -1,0 +1,113 @@
+# ─────────────────────────────────────────
+# JAVA / MAVEN
+# ─────────────────────────────────────────
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ─────────────────────────────────────────
+# SPRING BOOT
+# ─────────────────────────────────────────
+application-local.yml
+application-local.properties
+application-dev.yml
+application-prod.yml
+application-lambda.yml        
+application-*.yml             
+application-*.properties
+
+# ─────────────────────────────────────────
+# AWS — CREDENCIALES Y CONFIGURACIÓN
+# ─────────────────────────────────────────
+application.yml
+application.properties
+*.pem
+*.p12
+*.jks
+.env
+.env.*
+aws-credentials
+credentials
+
+# Terraform
+**/.terraform/
+.terraform/
+terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform.lock.hcl
+# ─────────────────────────────────────────
+# IDEs
+# ─────────────────────────────────────────
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# NetBeans
+nbproject/
+nbbuild/
+nbdist/
+nb-configuration.xml
+
+# ─────────────────────────────────────────
+# SISTEMA OPERATIVO
+# ─────────────────────────────────────────
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# ─────────────────────────────────────────
+# LOGS
+# ─────────────────────────────────────────
+*.log
+logs/
+log/
+
+# ─────────────────────────────────────────
+# COBERTURA Y REPORTES
+# ─────────────────────────────────────────
+/target/site/
+jacoco.exec
+*.exec
+
+# ─────────────────────────────────────────
+# DOCKER
+# ─────────────────────────────────────────
+docker-compose.override.yml
