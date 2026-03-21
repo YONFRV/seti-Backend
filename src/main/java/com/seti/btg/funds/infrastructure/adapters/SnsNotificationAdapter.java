@@ -36,10 +36,10 @@ public class SnsNotificationAdapter implements NotificationPort {
 
     private void send(String preference, String contact, String subject, String message) {
         if (preference == null || contact == null) return;
-
+        preference = preference.trim().toUpperCase();
         SubscribeRequest subscribeRequest = SubscribeRequest.builder()
                 .topicArn(topicArn)
-                .protocol("EMAIL".equalsIgnoreCase(preference) ? "EMAIL" : "SMS")
+                .protocol("EMAIL".equalsIgnoreCase(preference) ?"email" : "sms")
                 .endpoint(contact)
                 .returnSubscriptionArn(true)
                 .build();

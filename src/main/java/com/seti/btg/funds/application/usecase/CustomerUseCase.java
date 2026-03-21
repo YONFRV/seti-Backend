@@ -22,23 +22,19 @@ public class CustomerUseCase {
     private static final Logger log = LoggerFactory.getLogger(CustomerUseCase.class);
 
     private final CustomerDomainService customerDomainService;
-    private final AuthUseCase authUseCase;
 
-    public CustomerUseCase(CustomerDomainService customerDomainService, AuthUseCase authUseCase) {
+    public CustomerUseCase(CustomerDomainService customerDomainService) {
         this.customerDomainService = customerDomainService;
-        this.authUseCase = authUseCase;
     }
 
     public CustomerResponseDto createCustomer(CustomerRequestDto request) {
         CustomerModel customerModel = CustomerMapper.toDomain(request);
         customerModel.setEmail(normalizeEmail(customerModel.getEmail()));
         customerModel.setPhone(normalizePhone(customerModel.getPhone()));
-        String resultCreateUser = authUseCase.register(
-                new AuthUserModel(request.getEmail(), request.getPassword(), "CUSTOMER")
-        );
-        customerModel.setId(UUID.fromString(resultCreateUser));
+
         try {
-            CustomerModel saved = customerDomainService.createCustomer(customerModel);
+            CustomerModel saved = customerDomainService.createCustomer(customerModel,request.getPassword());
+
             log.info("event=customerModel.created customerId={}", saved.getId());
             return CustomerMapper.toResponse(saved);
 
@@ -89,7 +85,6 @@ public class CustomerUseCase {
 
         try {
             CustomerModel customerModel = customerDomainService.findByEmail(normalized);
-            System.out.println(customerModel);
             log.info("event=customerModel.foundByEmail customerId={}", customerModel.getId());
 
             return CustomerMapper.toResponse(customerModel);

@@ -78,7 +78,6 @@ public class CustomerController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'CUSTOMER')")
     public ResponseEntity<CustomerResponseDto> createCustomer(
             @Valid @RequestBody CustomerRequestDto request
     ) {

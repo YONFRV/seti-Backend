@@ -1,6 +1,7 @@
 package com.seti.btg.funds.infrastructure.config;
 
 
+import com.seti.btg.funds.domain.port.in.AuthUseCase;
 import com.seti.btg.funds.domain.repository.ConfigurationSoftRepository;
 import com.seti.btg.funds.domain.repository.CustomerRepository;
 import com.seti.btg.funds.domain.repository.FundRepository;
@@ -16,9 +17,11 @@ import org.springframework.context.annotation.Configuration;
 public class DomainConfig {
 
     @Bean
-    public CustomerDomainService customerDomainService(CustomerRepository customerRepository,
-                                                       ConfigurationSoftRepository configurationSoftRepository) {
-        return new CustomerDomainService(customerRepository,configurationSoftRepository);
+    public CustomerDomainService customerDomainService(
+            AuthUseCase authUseCase, CustomerRepository customerRepository,
+            ConfigurationSoftRepository configurationSoftRepository
+            ) {
+        return new CustomerDomainService(authUseCase,customerRepository,configurationSoftRepository);
     }
     @Bean
     public ConfigurationSoftService configurationSoftService(

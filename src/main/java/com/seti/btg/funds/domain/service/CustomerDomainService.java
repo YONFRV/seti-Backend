@@ -3,8 +3,10 @@ package com.seti.btg.funds.domain.service;
 import com.seti.btg.funds.domain.exception.AlreadyExistsException;
 import com.seti.btg.funds.domain.exception.NotFoundException;
 import com.seti.btg.funds.domain.exception.InvalidDataException;
+import com.seti.btg.funds.domain.model.AuthUserModel;
 import com.seti.btg.funds.domain.model.ConfigurationSoftModel;
 import com.seti.btg.funds.domain.model.CustomerModel;
+import com.seti.btg.funds.domain.port.in.AuthUseCase;
 import com.seti.btg.funds.domain.repository.ConfigurationSoftRepository;
 import com.seti.btg.funds.domain.repository.CustomerRepository;
 
@@ -14,17 +16,20 @@ import java.util.UUID;
 public class CustomerDomainService {
 
     private static final String EMAIL_REGEX = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$";
+    private final AuthUseCase authUseCase;
 
     private final CustomerRepository customerRepository;
     private final ConfigurationSoftRepository configurationSoftRepository;
 
-    public CustomerDomainService(CustomerRepository customerRepository,
+    public CustomerDomainService(AuthUseCase authUseCase,
+                                 CustomerRepository customerRepository,
                                  ConfigurationSoftRepository configurationSoftRepository) {
+        this.authUseCase = authUseCase;
         this.customerRepository = customerRepository;
         this.configurationSoftRepository = configurationSoftRepository;
     }
 
-    public CustomerModel createCustomer(CustomerModel customerModel) {
+    public CustomerModel createCustomer(CustomerModel customerModel,String password) {
         validateEmailFormat(customerModel.getEmail());
         List<ConfigurationSoftModel> initialAmount = configurationSoftRepository.findAllByGroup("customerModel");
         if (!initialAmount.isEmpty()) {
@@ -39,6 +44,10 @@ public class CustomerDomainService {
             throw new AlreadyExistsException(
                     "El celular ya está registrado");
         }
+        String resultCreateUser = authUseCase.register(
+                new AuthUserModel(customerModel.getEmail(), password, "CUSTOMER")
+        );
+        customerModel.setId(UUID.fromString(resultCreateUser));
         return customerRepository.save(customerModel);
     }
 

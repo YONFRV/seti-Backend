@@ -70,7 +70,7 @@ class CustomerDomainServiceTest {
         when(customerRepository.save(any(CustomerModel.class)))
                 .thenReturn(customerModel);
 
-        CustomerModel result = customerDomainService.createCustomer(customerModel);
+        CustomerModel result = customerDomainService.createCustomer(customerModel,null);
 
         assertThat(result).isNotNull();
         assertThat(result.getAvailableBalance()).isEqualTo(500_000L);
@@ -85,7 +85,7 @@ class CustomerDomainServiceTest {
                 .phone("3001234567")
                 .build();
 
-        assertThatThrownBy(() -> customerDomainService.createCustomer(customerModel))
+        assertThatThrownBy(() -> customerDomainService.createCustomer(customerModel,null))
                 .isInstanceOf(InvalidDataException.class)
                 .hasMessageContaining("formato válido");
 
@@ -100,7 +100,7 @@ class CustomerDomainServiceTest {
                 .phone("3001234567")
                 .build();
 
-        assertThatThrownBy(() -> customerDomainService.createCustomer(customerModel))
+        assertThatThrownBy(() -> customerDomainService.createCustomer(customerModel,null))
                 .isInstanceOf(InvalidDataException.class)
                 .hasMessageContaining("requerido");
     }
@@ -113,7 +113,7 @@ class CustomerDomainServiceTest {
         when(customerRepository.existsByEmailIgnoreCase(customerModel.getEmail()))
                 .thenReturn(true);
 
-        assertThatThrownBy(() -> customerDomainService.createCustomer(customerModel))
+        assertThatThrownBy(() -> customerDomainService.createCustomer(customerModel,null))
                 .isInstanceOf(AlreadyExistsException.class)
                 .hasMessageContaining("correo ya está registrado");
 
@@ -130,7 +130,7 @@ class CustomerDomainServiceTest {
         when(customerRepository.existsByPhone(customerModel.getPhone()))
                 .thenReturn(true);
 
-        assertThatThrownBy(() -> customerDomainService.createCustomer(customerModel))
+        assertThatThrownBy(() -> customerDomainService.createCustomer(customerModel,null))
                 .isInstanceOf(AlreadyExistsException.class)
                 .hasMessageContaining("celular ya está registrado");
 

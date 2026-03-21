@@ -26,7 +26,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/login", "/auth/register", "/auth/refresh","/swagger-ui/index.html").permitAll()
+                        .requestMatchers("/auth/login", "/auth/register", "/auth/refresh","/swagger-ui/index.html","/api/v1/customers").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(cognitoJwtFilter, UsernamePasswordAuthenticationFilter.class);

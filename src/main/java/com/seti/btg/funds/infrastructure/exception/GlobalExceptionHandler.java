@@ -128,6 +128,15 @@ public class GlobalExceptionHandler {
                 )
         );
     }
+    @ExceptionHandler(SaldoInsuficienteException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials(SaldoInsuficienteException e) {
+        log.warn("event=exception.domain type=InvalidCredentialsException message={}", e.getMessage());
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(HttpStatus.UNAUTHORIZED, e.getMessage()));
+    }
+
+
 
     public record ErrorResponse(
             int status,

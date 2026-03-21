@@ -55,8 +55,9 @@ public class TransactionUseCase {
                 String msg = "El monto registrado no supera el monto minimo de $"+fund.getMinAmount() +" fondo " + fund.getName();
                 throw new InvalidDataException(msg);
             }
-            // 2. Regla: saldo suficiente para cubrir el monto mínimo del fondo
-            if (customer.getAvailableBalance() < dto.getAmount()) {
+            // 2. Regla: saldo suficiente para cubrir el monto mínimo del balance
+            if ((customer.getAvailableBalance() < dto.getAmount() ) &&
+                    (customer.getAvailableBalance() == 0)) {
             String msg = "No tiene saldo disponible para vincularse al fondo " + fund.getName();
             log.warn("event=transaction.apertura.rejected reason=insufficientBalance " +
                             "customerId={} fundId={} balance={} minAmount={}",
@@ -65,7 +66,6 @@ public class TransactionUseCase {
             throw new InvalidDataException(msg);
         }
             boolean resultActive = hasActiveSubscription(customer.getId(), fund.getId());
-            System.out.println("rescaudo:" + resultActive);
             TransactionModel txn;
             if(resultActive){
                 txn = TransactionModel.createRecaudo(
@@ -80,15 +80,16 @@ public class TransactionUseCase {
                         dto
                 );
             }
+
             // 4. Descontar saldo del cliente
-            customerService.debitBalance(customer, fund.getMinAmount(), fund.getName());
+            customerService.debitBalance(customer, dto.getAmount(), fund.getName());
 
             // 5. Persistir transacción
             TransactionModel TransactionSave = transactionService.createTransaction(txn);
             log.info("event=transaction.apertura.ok transactionId={} customerId={} fundId={} amount={}",
                     TransactionSave.getId(), dto.getUserId(), dto.getFundId(), fund.getMinAmount());
             String dataSent;
-            if(TransactionSave.getNotificationPreference().equals("email")){
+            if ("Email".equalsIgnoreCase(txn.getNotificationPreference())) {
                 dataSent=customer.getEmail();
             }else{
                 dataSent=customer.getPhone();
@@ -124,31 +125,37 @@ public class TransactionUseCase {
             throw new InvalidDataException(msg);
         }
         Optional<TransactionModel> original = transactionService.findById(UUID.fromString(transactionId));
-        TransactionModel transaccional = original.get();
-        CustomerModel customer = customerService.findById(transaccional.getUserId());
-        try {
-            TransactionModel txnCancelacion = TransactionModel.createCancelacion(transaccional);
-            customerService.creditBalance(customer, transaccional.getAmount());
-            TransactionModel saved = transactionService.createTransaction(txnCancelacion);
-            log.info("event=transaction.cancelacion.ok transactionId={} originalId={} customerId={} amount={}",
-                    saved.getId(), transactionId, transaccional.getUserId(), transaccional.getAmount());
-            String dataSent;
-            if(txnCancelacion.getNotificationPreference().equals("email")){
-                dataSent=customer.getEmail();
-            }else{
-                dataSent=customer.getPhone();
+        if(original.isPresent()){
+            TransactionModel transaccional = original.get();
+            CustomerModel customer = customerService.findById(transaccional.getUserId());
+            try {
+                TransactionModel txnCancelacion = TransactionModel.createCancelacion(transaccional);
+                customerService.creditBalance(customer, original.get().getAmount());
+                TransactionModel saved = transactionService.createTransaction(txnCancelacion);
+                log.info("event=transaction.cancelacion.ok transactionId={} originalId={} customerId={} amount={}",
+                        saved.getId(), transactionId, transaccional.getUserId(), transaccional.getAmount());
+                String dataSent;
+                if ("Email".equalsIgnoreCase(original.get().getNotificationPreference())) {
+                    dataSent=customer.getEmail();
+                }else{
+                    dataSent=customer.getPhone();
+                }
+                notificationPort.notifyCancellation(
+                        txnCancelacion.getNotificationPreference(),
+                        dataSent,
+                        txnCancelacion.getNameFund(),
+                        txnCancelacion.getAmount()
+                );
+                return TransactionMapper.toResponse(saved);
+            } catch (PersistenceException e) {
+                log.error("event=transaction.cancelacion.failed reason=persistenceError transactionId={}", transactionId);
+                throw e;
             }
-            notificationPort.notifyCancellation(
-                    txnCancelacion.getNotificationPreference(),
-                    dataSent,
-                    txnCancelacion.getNameFund(),
-                    txnCancelacion.getAmount()
-            );
-            return TransactionMapper.toResponse(saved);
-        } catch (PersistenceException e) {
-            log.error("event=transaction.cancelacion.failed reason=persistenceError transactionId={}", transactionId);
-            throw e;
+        }else{
+            String msg = "El fondo a cancelar no existe";
+            throw new InvalidDataException(msg);
         }
+
     }
 
     // -------------------------------------------------------------------------
@@ -177,7 +184,6 @@ public class TransactionUseCase {
     }
     private boolean hasActiveSubscription(UUID userId, UUID fundId) {
         List<TransactionModel> transactions = transactionService.findByUserId(userId);
-        System.out.println( "Transaccion: "+transactions);
         return transactions.stream()
                 .filter(t -> t.getFundId().equals(fundId))
                 .anyMatch(t -> "APERTURA".equals(t.getType()));
