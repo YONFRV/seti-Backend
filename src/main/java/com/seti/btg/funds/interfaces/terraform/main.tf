@@ -303,6 +303,7 @@ resource "aws_lambda_function" "btg_api" {
       COGNITO_USER_POOL_ID         = aws_cognito_user_pool.user_pool.id
       COGNITO_CLIENT_ID            = aws_cognito_user_pool_client.client.id
       SPRING_PROFILES_ACTIVE       = "lambda"
+      CORS_ALLOWED_ORIGINS         = "http://localhost:5173,http://btg-funds-frontend-978430483844.s3-website-us-east-1.amazonaws.com"
     }
   }
 
@@ -375,6 +376,19 @@ resource "aws_apigatewayv2_stage" "default" {
   auto_deploy = true
 }
 
+resource "aws_apigatewayv2_route" "options_route" {
+  api_id             = aws_apigatewayv2_api.btg_api_gw.id
+  route_key          = "OPTIONS /{proxy+}"
+  target             = "integrations/${aws_apigatewayv2_integration.lambda_integration.id}"
+  authorization_type = "NONE"
+}
+resource "aws_apigatewayv2_route" "funds_route" {
+  api_id             = aws_apigatewayv2_api.btg_api_gw.id
+  route_key          = "GET /api/v1/fund/all-founts"
+  target             = "integrations/${aws_apigatewayv2_integration.lambda_integration.id}"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_jwt.id
+  authorization_type = "JWT"
+}
 # ==========================================
 # OUTPUTS
 # ==========================================

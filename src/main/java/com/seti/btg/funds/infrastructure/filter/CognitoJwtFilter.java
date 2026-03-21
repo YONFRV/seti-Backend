@@ -3,10 +3,13 @@ package com.seti.btg.funds.infrastructure.filter;
 
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import com.seti.btg.funds.infrastructure.exception.GlobalExceptionHandler;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -19,6 +22,7 @@ import java.util.List;
 
 @Component
 public class CognitoJwtFilter extends OncePerRequestFilter {
+    private static final Logger log = LoggerFactory.getLogger(CognitoJwtFilter.class);
 
     @Value("${cognito.user-pool-id}")
     private String userPoolId;
@@ -45,20 +49,27 @@ public class CognitoJwtFilter extends OncePerRequestFilter {
             JWTClaimsSet claims = jwt.getJWTClaimsSet();
 
             List<String> groups = claims.getStringListClaim("cognito:groups");
+
+            log.info(">>> FILTER URI: {}", request.getRequestURI());
+            log.info(">>> FILTER groups: {}", groups);
             List<SimpleGrantedAuthority> authorities = groups == null
                     ? List.of()
                     : groups.stream()
                     .map(g -> new SimpleGrantedAuthority("ROLE_" + g))
                     .toList();
+            log.info(">>> FILTER authorities: {}", authorities);
 
-            String username = claims.getStringClaim("username");
+            String username = claims.getStringClaim("cognito:username");
 
             UsernamePasswordAuthenticationToken auth =
                     new UsernamePasswordAuthenticationToken(username, null, authorities);
 
             SecurityContextHolder.getContext().setAuthentication(auth);
+            log.info(">>> FILTER auth set: {}", SecurityContextHolder.getContext().getAuthentication());
 
         } catch (Exception e) {
+            log.error(">>> FILTER error: {}", e.getMessage());
+
             SecurityContextHolder.clearContext();
         }
 

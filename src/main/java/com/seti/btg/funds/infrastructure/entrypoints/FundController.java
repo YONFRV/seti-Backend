@@ -30,7 +30,8 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 @RestController
 @RequestMapping("/api/v1/fund")
 @RequiredArgsConstructor
@@ -168,6 +169,8 @@ public class FundController {
     @GetMapping("/all-founts")
     @PreAuthorize("hasAnyRole('ADMIN', 'CUSTOMER')")
     public ResponseEntity<List<FundResponseDto>> getAllFunds() {
+        // 👇 agrega esto
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         List<FundResponseDto> response = fundUseCase.allFund();
         return ResponseEntity.ok(response);
     }
